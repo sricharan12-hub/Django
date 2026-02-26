@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate, logout
 from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated,IsAdminUser,AllowAny
 from django.contrib.auth.models import User
-from .serializers import TaskSerializer
+from .serializers import TaskSerializer,TasksSerializer
 
 
 
@@ -17,16 +17,14 @@ def Checking(request):
     return JsonResponse({"msg":"checking"})
 
 
-@api_view(["POST"])
-def addTask(request):
-    Task.objects.create(Name=request.data["Name"],Description=request.data["Description"])
-    return JsonResponse({"msg":"Task Added"})
+
 
 @api_view(["GET"])
 def getTask(request):
-    tasks = Task.objects.all()
-    print(tasks)
-    return JsonResponse({"tasks":"fetched tasks"})
+    task = Task.objects.all()
+    taskdata = TasksSerializer(task,many=True)
+    # print(request.user.id)
+    return JsonResponse({"tasks":taskdata.data})
 
 @api_view(["POST"])
 def updateTask(request):
@@ -96,6 +94,13 @@ def deleteUser(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def addTaskOne(request):
-    Task.objects.create(Name=request.data["Name"],Description=request.data["Description"])
-    return JsonResponse({"msg":"Task Added"})
+    serializer = TasksSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save(user=request.user)
+        return JsonResponse({"msg": "Task Added"})
+    
+    return JsonResponse(serializer.errors)
+
+
+
 

@@ -18,10 +18,29 @@ class TaskSerializer(Serializer):
 
 
 
+class Userserializer(ModelSerializer):
+    class Meta:
+        model=User
+        # fields = "__all__" for all fields
+        fields = ["username","password"]
 
-    # class Meta:
-    #     model=User
-    #     # fields = "__all__" for all fields
-    #     fields = ["username","password"]
+class TasksSerializer(ModelSerializer):
+    # user = Userserializer(read_only=True)
+    class Meta:
+        model = Task
+        fields = "__all__"
+        read_only_fields = ['user']
+    def validate_name(self, value):
+        if len(value) > 10:
+            raise serializers.ValidationError(detail="length of name should be less than 10")
+        if len(value) < 3:
+            raise serializers.ValidationError(detail="length of name should be more than 3")
+        return value
+    
+
+
+    
+
+
 
 
