@@ -39,7 +39,6 @@ class GenericAddUser(ListCreateAPIView):
     serializer_class = UserSerializer
 
 
-
 class ModelUser(ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
